@@ -83,8 +83,11 @@ fn unused_variable() {
 }
 
 fn main() -> Result<()> {
+    let password = std::env::var("CODEQL_TEST_PASSWORD")?;
+    if password.is_empty() {
+        return Err("CODEQL_TEST_PASSWORD must not be empty".into());
+    }
     let input = remote_input()?;
-    let password = "synthetic-P@ssw0rd";
 
     tokio::runtime::Runtime::new()?.block_on(sql_injection(input.clone()))?;
     path_injection(input.clone())?;
@@ -93,8 +96,8 @@ fn main() -> Result<()> {
     hard_coded_key(input.as_bytes(), b"fixturenonce");
     non_https_url()?;
     disabled_certificate_check()?;
-    cleartext_logging(password);
-    weak_password_hash(password);
+    cleartext_logging(&password);
+    weak_password_hash(&password);
     unused_variable();
     Ok(())
 }
